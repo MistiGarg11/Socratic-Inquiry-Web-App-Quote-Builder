@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: giz-ai-engineering-inquiry-quote-builder
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_DISABLED
+        value: "0"
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: GIZ_TAX_RATE
+        value: "0.19"
+      - key: GIZ_DB
+        value: ""
