@@ -1,0 +1,510 @@
+{
+  "note": "All quotes are synthetic.",
+  "quotes": [
+    {
+      "id": "Q001",
+      "service_type": "mechanical_design",
+      "description": "Steel mounting bracket for conveyor motor, redesign for weight reduction",
+      "scope_tags": [
+        "bracket",
+        "steel",
+        "cad",
+        "weight",
+        "conveyor"
+      ],
+      "tasks": [
+        {
+          "name": "Requirements workshop",
+          "hours": 6
+        },
+        {
+          "name": "Concept sketches",
+          "hours": 10
+        },
+        {
+          "name": "3D CAD modelling",
+          "hours": 24
+        },
+        {
+          "name": "Drawing package (DIN ISO 128)",
+          "hours": 10
+        },
+        {
+          "name": "Design review",
+          "hours": 4
+        }
+      ],
+      "total_hours": 54,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 5670,
+      "assumptions": [
+        "Material: S235 steel",
+        "Max 2 revision rounds"
+      ]
+    },
+    {
+      "id": "Q002",
+      "service_type": "mechanical_design",
+      "description": "Aluminium housing for sensor module, IP65, small series",
+      "scope_tags": [
+        "housing",
+        "aluminium",
+        "ip65",
+        "sensor",
+        "enclosure"
+      ],
+      "tasks": [
+        {
+          "name": "Requirements workshop",
+          "hours": 6
+        },
+        {
+          "name": "Concept design",
+          "hours": 12
+        },
+        {
+          "name": "3D CAD modelling",
+          "hours": 30
+        },
+        {
+          "name": "Sealing and tolerance check",
+          "hours": 12
+        },
+        {
+          "name": "Drawing package",
+          "hours": 12
+        },
+        {
+          "name": "Design review",
+          "hours": 4
+        }
+      ],
+      "total_hours": 76,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 7980,
+      "assumptions": [
+        "IP65 verified by calculation only, not tested"
+      ]
+    },
+    {
+      "id": "Q003",
+      "service_type": "mechanical_design",
+      "description": "Gripper redesign for packaging robot, lightweight plastic and aluminium",
+      "scope_tags": [
+        "gripper",
+        "robot",
+        "packaging",
+        "lightweight",
+        "cad"
+      ],
+      "tasks": [
+        {
+          "name": "Requirements workshop",
+          "hours": 8
+        },
+        {
+          "name": "Concept variants",
+          "hours": 16
+        },
+        {
+          "name": "3D CAD modelling",
+          "hours": 40
+        },
+        {
+          "name": "Kinematic check",
+          "hours": 14
+        },
+        {
+          "name": "Drawing package",
+          "hours": 14
+        },
+        {
+          "name": "Design review",
+          "hours": 6
+        }
+      ],
+      "total_hours": 98,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 10290,
+      "assumptions": [
+        "Robot interface per customer ISO 9409 flange"
+      ]
+    },
+    {
+      "id": "Q004",
+      "service_type": "fea_simulation",
+      "description": "Static stress analysis of welded steel frame under machine load",
+      "scope_tags": [
+        "fea",
+        "stress",
+        "steel",
+        "frame",
+        "static",
+        "welded"
+      ],
+      "tasks": [
+        {
+          "name": "Load case definition",
+          "hours": 8
+        },
+        {
+          "name": "Geometry cleanup",
+          "hours": 10
+        },
+        {
+          "name": "Meshing",
+          "hours": 12
+        },
+        {
+          "name": "Solver runs",
+          "hours": 14
+        },
+        {
+          "name": "Result evaluation",
+          "hours": 14
+        },
+        {
+          "name": "Report",
+          "hours": 12
+        }
+      ],
+      "total_hours": 70,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 7350,
+      "assumptions": [
+        "Linear static only",
+        "Loads supplied by customer"
+      ]
+    },
+    {
+      "id": "Q005",
+      "service_type": "fea_simulation",
+      "description": "Modal and vibration analysis of motor mount to avoid resonance",
+      "scope_tags": [
+        "fea",
+        "vibration",
+        "modal",
+        "resonance",
+        "motor"
+      ],
+      "tasks": [
+        {
+          "name": "Boundary condition definition",
+          "hours": 6
+        },
+        {
+          "name": "Model preparation",
+          "hours": 12
+        },
+        {
+          "name": "Modal solver runs",
+          "hours": 12
+        },
+        {
+          "name": "Harmonic response",
+          "hours": 16
+        },
+        {
+          "name": "Evaluation and recommendations",
+          "hours": 12
+        },
+        {
+          "name": "Report",
+          "hours": 10
+        }
+      ],
+      "total_hours": 68,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 7140,
+      "assumptions": [
+        "Excitation frequencies from customer"
+      ]
+    },
+    {
+      "id": "Q006",
+      "service_type": "fea_simulation",
+      "description": "Thermal analysis of electronics enclosure, steady state",
+      "scope_tags": [
+        "fea",
+        "thermal",
+        "heat",
+        "electronics",
+        "enclosure"
+      ],
+      "tasks": [
+        {
+          "name": "Heat source definition",
+          "hours": 6
+        },
+        {
+          "name": "Model preparation",
+          "hours": 10
+        },
+        {
+          "name": "Thermal solver runs",
+          "hours": 12
+        },
+        {
+          "name": "Optimisation suggestions",
+          "hours": 10
+        },
+        {
+          "name": "Report",
+          "hours": 8
+        }
+      ],
+      "total_hours": 46,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 4830,
+      "assumptions": [
+        "Steady state only, no transient"
+      ]
+    },
+    {
+      "id": "Q007",
+      "service_type": "prototyping",
+      "description": "3D-printed functional prototype of pump housing, 5 units",
+      "scope_tags": [
+        "prototype",
+        "3d print",
+        "pump",
+        "housing",
+        "plastic"
+      ],
+      "tasks": [
+        {
+          "name": "Print-readiness review",
+          "hours": 6
+        },
+        {
+          "name": "Print setup",
+          "hours": 8
+        },
+        {
+          "name": "Printing (5 units)",
+          "hours": 16
+        },
+        {
+          "name": "Post-processing",
+          "hours": 14
+        },
+        {
+          "name": "Fit check and delivery",
+          "hours": 6
+        }
+      ],
+      "total_hours": 50,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 5250,
+      "assumptions": [
+        "Material: PA12 nylon",
+        "Customer supplies CAD"
+      ]
+    },
+    {
+      "id": "Q008",
+      "service_type": "prototyping",
+      "description": "CNC-machined aluminium prototype of valve block, 2 units",
+      "scope_tags": [
+        "prototype",
+        "cnc",
+        "aluminium",
+        "valve",
+        "machined"
+      ],
+      "tasks": [
+        {
+          "name": "Manufacturability review",
+          "hours": 8
+        },
+        {
+          "name": "CAM programming",
+          "hours": 14
+        },
+        {
+          "name": "Machining (2 units)",
+          "hours": 20
+        },
+        {
+          "name": "Inspection",
+          "hours": 8
+        },
+        {
+          "name": "Delivery",
+          "hours": 4
+        }
+      ],
+      "total_hours": 54,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 5670,
+      "assumptions": [
+        "Tolerance IT7",
+        "Material cost billed separately"
+      ]
+    },
+    {
+      "id": "Q009",
+      "service_type": "testing_validation",
+      "description": "Tensile and fatigue test plan and execution for welded joints",
+      "scope_tags": [
+        "test",
+        "tensile",
+        "fatigue",
+        "weld",
+        "validation"
+      ],
+      "tasks": [
+        {
+          "name": "Test plan",
+          "hours": 12
+        },
+        {
+          "name": "Specimen preparation",
+          "hours": 14
+        },
+        {
+          "name": "Test execution",
+          "hours": 30
+        },
+        {
+          "name": "Data analysis",
+          "hours": 16
+        },
+        {
+          "name": "Test report",
+          "hours": 14
+        }
+      ],
+      "total_hours": 86,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 9030,
+      "assumptions": [
+        "Per ISO 6892-1 and ISO 12107",
+        "Specimens supplied by customer"
+      ]
+    },
+    {
+      "id": "Q010",
+      "service_type": "testing_validation",
+      "description": "Vibration and shock test campaign for control cabinet",
+      "scope_tags": [
+        "test",
+        "vibration",
+        "shock",
+        "cabinet",
+        "iec"
+      ],
+      "tasks": [
+        {
+          "name": "Test plan",
+          "hours": 10
+        },
+        {
+          "name": "Fixture design",
+          "hours": 14
+        },
+        {
+          "name": "Test execution",
+          "hours": 24
+        },
+        {
+          "name": "Evaluation",
+          "hours": 12
+        },
+        {
+          "name": "Test report",
+          "hours": 12
+        }
+      ],
+      "total_hours": 72,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 7560,
+      "assumptions": [
+        "Per IEC 60068-2 series",
+        "External lab hours billed separately"
+      ]
+    },
+    {
+      "id": "Q011",
+      "service_type": "documentation_compliance",
+      "description": "CE technical file and risk assessment for packaging machine",
+      "scope_tags": [
+        "ce",
+        "risk assessment",
+        "machinery directive",
+        "documentation",
+        "compliance"
+      ],
+      "tasks": [
+        {
+          "name": "Requirements review",
+          "hours": 8
+        },
+        {
+          "name": "Risk assessment",
+          "hours": 24
+        },
+        {
+          "name": "Standards mapping",
+          "hours": 16
+        },
+        {
+          "name": "Technical file",
+          "hours": 30
+        },
+        {
+          "name": "Final review",
+          "hours": 8
+        }
+      ],
+      "total_hours": 86,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 9030,
+      "assumptions": [
+        "Per Machinery Directive 2006/42/EC",
+        "No notified body fees"
+      ]
+    },
+    {
+      "id": "Q012",
+      "service_type": "mixed",
+      "description": "End-to-end development of small sensor holder: design, FEA check, 3D-printed prototypes",
+      "scope_tags": [
+        "design",
+        "fea",
+        "prototype",
+        "sensor",
+        "holder",
+        "3d print"
+      ],
+      "tasks": [
+        {
+          "name": "Requirements workshop",
+          "hours": 6
+        },
+        {
+          "name": "3D CAD modelling",
+          "hours": 20
+        },
+        {
+          "name": "Static FEA check",
+          "hours": 14
+        },
+        {
+          "name": "Prototype printing (3 units)",
+          "hours": 14
+        },
+        {
+          "name": "Fit check and report",
+          "hours": 10
+        }
+      ],
+      "total_hours": 64,
+      "rate_eur_per_hour": 105,
+      "total_price_eur": 6720,
+      "assumptions": [
+        "Combines design, simulation and prototyping"
+      ]
+    }
+  ]
+}

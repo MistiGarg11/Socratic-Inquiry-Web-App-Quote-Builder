@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Inquiry Assistant</title>
+<style>
+  :root { --page:#eef1f4; --surface:#fff; --ink:#17202b; --muted:#566170; --line:#d3d9e0; --accent:#0d4f8b; --on-accent:#fff;
+          --ok:#17794a; --warn:#9a5b00; --bad:#b3261e; --ok-t:#dff1e7; --warn-t:#fbecd2; --bad-t:#f8dedb; }
+  @media (prefers-color-scheme: dark) { :root { --page:#10151b; --surface:#171e26; --ink:#e6ebf1; --muted:#9aa6b4; --line:#2a3440; --accent:#7db4ec; --on-accent:#10151b;
+          --ok:#4cc38a; --warn:#e3a13a; --bad:#f08a82; --ok-t:#16372a; --warn-t:#3b2f14; --bad-t:#3d1f1c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:20px; background:var(--page); color:var(--ink); font:15px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; font-variant-numeric:tabular-nums; }
+  .wrap { max-width:1120px; margin:0 auto; }
+  header { margin-bottom:16px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; }
+  h1 { font-size:22px; line-height:1.25; margin:0 0 2px; } h2 { font-size:17px; margin:0 0 6px; } h3 { font-size:15px; margin:20px 0 6px; }
+  p { margin:0 0 8px; } .muted { color:var(--muted); font-size:13.5px; }
+  #aiLine { display:inline-flex; align-items:center; gap:7px; padding:5px 11px; border-radius:999px; border:1px solid var(--line); background:var(--surface); font-size:13px; font-weight:600; }
+  #aiLine::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--warn); }
+  #aiLine.on { border-color:var(--ok); } #aiLine.on::before { background:var(--ok); }
+  .grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:20px; align-items:start; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } body { padding:12px; } }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px; }
+  label, legend { display:block; font-weight:600; margin:14px 0 4px; padding:0; } label.inline { display:inline-block; font-weight:400; margin:3px 14px 3px 0; }
+  select, textarea { width:100%; padding:9px 10px; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:6px; }
+  textarea { min-height:125px; resize:vertical; } textarea.answer { min-height:0; height:52px; margin-top:6px; }
+  fieldset { border:1px solid var(--line); border-radius:6px; margin:12px 0 0; padding:2px 12px 8px; } fieldset legend { font-size:13.5px; padding:0 4px; margin:0; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  button { font:inherit; min-height:40px; padding:7px 16px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:var(--on-accent); cursor:pointer; }
+  button.secondary { background:transparent; color:var(--accent); } button:disabled { opacity:.6; cursor:progress; }
+  button.link { min-height:0; padding:2px 0; border:0; background:none; color:var(--accent); text-decoration:underline; margin-right:12px; font-size:13.5px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; } .samples { margin-top:14px; }
+  .err { color:var(--bad); margin-top:10px; font-weight:600; }
+  .hidden { display:none !important; }
+  .banner { padding:10px 12px; border-radius:6px; margin:12px 0; font-size:14px; border-left:4px solid var(--warn); background:var(--warn-t); }
+  .banner.bad { border-color:var(--bad); background:var(--bad-t); }
+  .banner.ok { border-color:var(--ok); background:var(--ok-t); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 0; }
+  .chip { font-size:12.5px; padding:3px 9px; border-radius:999px; background:var(--page); border:1px solid var(--line); }
+  .empty { color:var(--muted); } .empty ol { padding-left:20px; margin:8px 0 0; }
+  .verdict { font-size:19px; font-weight:700; margin:0; } .verdict.complete { color:var(--ok); } .verdict.ambiguous { color:var(--warn); } .verdict.out_of_scope { color:var(--bad); }
+  .progress { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:8px 0 4px; } .progress > div { height:100%; background:var(--accent); transition:width .35s; }
+  ol.qs { padding-left:22px; margin:6px 0 0; } ol.qs > li { margin-bottom:14px; } details { margin-top:6px; color:var(--muted); font-size:13.5px; } summary { cursor:pointer; }
+  ul.check { list-style:none; padding:0; margin:6px 0 0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:4px 16px; }
+  ul.check li { padding:3px 0 3px 10px; border-left:4px solid var(--line); font-size:14px; } ul.check li.found { border-color:var(--ok); } ul.check li.partial { border-color:var(--warn); } ul.check li.missing { border-color:var(--bad); }
+  ul.check b { font-weight:600; } ul.check span { color:var(--muted); display:block; font-size:13px; }
+  .meter { position:relative; height:14px; border-radius:7px; overflow:hidden; display:flex; margin-top:10px; }
+  .meter i { display:block; height:100%; } .meter .needle { position:absolute; top:-2px; bottom:-2px; width:4px; margin-left:-2px; background:var(--ink); border-radius:2px; }
+  .zones { display:flex; font-size:12.5px; color:var(--muted); margin-top:3px; } .zones span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding-right:4px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px; } th, td { text-align:left; padding:6px 6px; border-bottom:1px solid var(--line); } th { font-weight:600; color:var(--muted); font-size:12.5px; }
+  .n { text-align:right !important; } tfoot td { font-weight:700; border-bottom:0; }
+  dl.totals { display:grid; grid-template-columns:auto 1fr; gap:4px 18px; margin:12px 0 0; font-size:14px; } dl.totals dt { color:var(--muted); } dl.totals dd { margin:0; font-weight:600; }
+  .round-meta { font-size:12.5px; color:var(--muted); margin-top:4px; }
+  .dev-trace { margin-top:18px; padding-top:12px; border-top:1px dashed var(--line); }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Project Inquiry Assistant</h1>
+    <div class="muted">Describe your engineering project. We evaluate completeness, ask targeted Socratic questions, and build a draft quote.</div>
+  </div>
+  <div id="aiLine" class="muted">Checking AI status</div>
+</header>
+
+<div class="grid">
+  <section class="panel" aria-labelledby="formTitle">
+    <h2 id="formTitle">Your inquiry</h2>
+    <label for="service">Service</label>
+    <select id="service"><option value="">Not sure yet</option></select>
+    <div id="boxes"></div>
+    <label for="desc">Project description</label>
+    <textarea id="desc" maxlength="5000" placeholder="Example: a custom aluminium enclosure for an electronic circuit board, 150 x 100 mm, 10 units"></textarea>
+    <div class="muted"><span id="count">0</span> of 5000 characters. Press Ctrl+Enter to check.</div>
+    <div id="answeredBox" class="hidden">
+      <div class="round-meta">Follow-up answers recorded (Round <span id="roundNum">1</span>):</div>
+      <div id="answeredChips" class="chips"></div>
+    </div>
+    <label class="inline" style="margin-top:12px"><input type="checkbox" id="useAi" checked> Use AI (Groq) for understanding &amp; Socratic wording</label>
+    <div class="row"><button id="check">Check inquiry</button><button id="reset" class="secondary">Start over</button></div>
+    <div id="error" class="err" role="alert"></div>
+    <div class="samples muted">
+      <b>Demo scenarios:</b><br>
+      <button class="link" data-sample="scenarioA">A: Aluminium enclosure</button>
+      <button class="link" data-sample="scenarioB">B: Air purifier</button>
+      <button class="link" data-sample="scenarioC">C: Custom robotic system</button>
+      <br><b>Quick samples:</b><br>
+      <button class="link" data-sample="complete">Complete</button>
+      <button class="link" data-sample="vague">Vague</button>
+      <button class="link" data-sample="unfamiliar">Unfamiliar</button>
+      <button class="link" data-sample="other">Not engineering</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="resTitle" aria-live="polite">
+    <h2 id="resTitle" tabindex="-1">Result</h2>
+    <div id="empty" class="empty">Fill in the form and press <b>Check inquiry</b>. You will see:
+      <ol><li>what we understood and how complete it is,</li><li>targeted Socratic questions for missing details,</li><li>historical matches, a draft quote, and downloadable task breakdown.</li></ol></div>
+    <div id="results" class="hidden">
+      <p id="verdict" class="verdict"></p>
+      <div class="progress" aria-hidden="true"><div id="bar" style="width:0"></div></div>
+      <div class="muted" id="scoreText"></div>
+      <p id="summary" style="margin-top:10px"></p>
+      <div class="muted" id="vReasons"></div>
+      <div id="contradictionBanner" class="banner bad hidden"></div>
+      <div id="handoffBanner" class="banner ok hidden"></div>
+
+      <div id="qBlock"><h3 id="qTitle">Please answer these to complete your inquiry</h3><ol id="questions" class="qs"></ol>
+        <button id="recheck" class="secondary">Add answers and re-check</button></div>
+
+      <details id="checkBlock" open style="margin-top:18px"><summary><b>Checklist for this service</b>: what we found</summary><ul id="checklist" class="check"></ul></details>
+
+      <div id="quoteBlock" class="hidden">
+        <h3>Draft quote &amp; historical similarity</h3>
+        <p id="bandText" style="font-weight:600"></p>
+        <div class="meter" id="meter" aria-hidden="true"></div><div class="zones" id="zones" aria-hidden="true"></div>
+        <p class="muted" id="matchInfo" style="margin-top:6px"></p><p class="muted" id="zoneNote"></p>
+        <div id="reviewFlagsBanner" class="banner hidden"></div>
+        <p id="quoteNote"></p>
+        <details id="matchTableBlock" class="hidden"><summary>Top 3 historical quote matches</summary><div id="matchTable"></div></details>
+        <div id="priced"></div>
+        <div id="bomBlock" class="hidden"></div>
+        <div class="row"><button id="docx">Download Word quote</button><button id="csv" class="secondary">Download task list (CSV)</button></div>
+        <p class="muted" style="margin-top:8px">DRAFT estimate from synthetic historical quotes and demo rates. Not binding; requires engineering review.</p>
+      </div>
+
+      <details id="agentTraceBlock" class="dev-trace hidden">
+        <summary><b>Developer panel</b>: agent pipeline trace</summary>
+        <div id="agentTrace"></div>
+      </details>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const h = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach(k => e.append(k)); return e; };
+const eur = n => "EUR " + Number(n).toLocaleString("en-US", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const pretty = s => s.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()).replace(/\b(cad|ip|nda|fea|bom)\b/gi, m => m.toUpperCase());
+let CONFIG = null;
+let ROUND = 1;
+let ANSWERS = {};
+
+const SAMPLES = {
+  scenarioA: { service: "mechanical_design", text: "I want a custom aluminium enclosure for an electronic circuit board, 150 x 100 x 50 mm, 2 mm sheet thickness, 5 units, IP65 protection, needed in 6 weeks." },
+  scenarioB: { service: "", text: "I want to build an air purifier for a 30 square metre room with HEPA H13 filtration, air quality monitoring and automatic fan control." },
+  scenarioC: { service: "", text: "I want to develop a custom robotic system with a specialised mechanical structure." },
+  complete: { service: "mechanical_design", text: "We need to redesign a bracket for our conveyor machine. Material S235 steel, load 5 kN, dimensions 200 x 100 x 8 mm, 10 units, mounted with bolts on a rail, deadline January 2027." },
+  vague: { service: "", text: "We need something strong built ASAP" },
+  unfamiliar: { service: "mechanical_design", text: "Design a hydraulic press cylinder with seals for 300 bar" },
+  other: { service: "", text: "I need a new website and a logo for my company" }
+};
+
+async function init() {
+  try {
+    const [cfg, health] = await Promise.all([fetch("/api/config").then(r => r.json()), fetch("/api/health").then(r => r.json())]);
+    CONFIG = cfg;
+    for (const [id, s] of Object.entries(cfg.services)) $("service").append(h("option", { value: id, textContent: s.label }));
+    setAiLine(health.ai_available, health.model);
+  } catch (e) { $("error").textContent = "Cannot reach the server. Check that python app.py is running."; $("aiLine").textContent = "Server not reachable"; }
+}
+function setAiLine(on, model) {
+  const a = $("aiLine"); a.className = on ? "on" : "";
+  a.textContent = on ? "Live AI mode" + (model ? " (" + model + ")" : "") : "Offline / mock mode (rules & templates)";
+}
+function renderBoxes() {
+  const box = $("boxes"); box.replaceChildren();
+  const s = CONFIG && CONFIG.services[$("service").value]; if (!s) return;
+  for (const t of s.tickboxes) {
+    const fs = h("fieldset", {}, h("legend", { textContent: t.label })); fs.dataset.field = t.id;
+    t.options.forEach(o => fs.append(h("label", { className: "inline" }, h("input", { type: "checkbox", value: o }), " " + o)));
+    box.append(fs);
+  }
+}
+function renderAnswers() {
+  const keys = Object.keys(ANSWERS);
+  $("answeredBox").classList.toggle("hidden", keys.length === 0);
+  $("roundNum").textContent = ROUND;
+  const chips = $("answeredChips"); chips.replaceChildren();
+  keys.forEach(k => chips.append(h("span", { className: "chip", textContent: `${pretty(k)}: ${ANSWERS[k]}` })));
+}
+function payload() {
+  const ticks = {};
+  document.querySelectorAll("#boxes fieldset").forEach(fs => { const v = [...fs.querySelectorAll("input:checked")].map(i => i.value); if (v.length) ticks[fs.dataset.field] = v; });
+  return { service_type: $("service").value || null, description: $("desc").value, tickboxes: ticks, answers: ANSWERS, round: ROUND, use_ai: $("useAi").checked };
+}
+
+async function check(focusResult = true) {
+  $("error").textContent = ""; const b = $("check"); b.disabled = true; b.textContent = "Checking...";
+  try {
+    const r = await fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || "The request failed.");
+    render(d); if (focusResult) $("resTitle").focus();
+  } catch (e) { $("error").textContent = e.message; }
+  b.disabled = false; b.textContent = "Check inquiry";
+}
+
+function render(d) {
+  $("empty").classList.add("hidden"); $("results").classList.remove("hidden");
+  const names = { complete: "Complete: ready for an engineer to review", ambiguous: "Needs more detail", out_of_scope: "Outside our services" };
+  const v = $("verdict"); v.textContent = names[d.verdict]; v.className = "verdict " + d.verdict;
+  $("bar").style.width = d.score_pct + "%";
+  $("scoreText").textContent = d.required_total ? `${d.found.length} of ${d.required_total} required details are clear (${d.score_pct}%). Round ${ROUND}.` : "";
+  $("summary").textContent = d.summary; $("vReasons").textContent = (d.reasons || []).join(" ");
+  setAiLine(d.ai.mode === "ai", d.ai.model);
+
+  const cBanner = $("contradictionBanner");
+  if (d.contradictions && d.contradictions.length) {
+    cBanner.textContent = "Potential contradiction: " + d.contradictions.map(c => c.description).join(" ");
+    cBanner.classList.remove("hidden");
+  } else { cBanner.classList.add("hidden"); }
+
+  const hBanner = $("handoffBanner");
+  if (d.handoff && d.handoff_message) {
+    hBanner.textContent = d.handoff_message;
+    hBanner.classList.remove("hidden");
+  } else { hBanner.classList.add("hidden"); }
+
+  const qs = $("questions"); qs.replaceChildren();
+  d.questions.forEach((q, i) => {
+    const ta = h("textarea", { className: "answer", rows: 2 });
+    ta.dataset.field = q.field;
+    ta.setAttribute("aria-label", "Your answer to question " + (i + 1));
+    const badge = q.ai_reworded ? " [AI-worded]" : "";
+    qs.append(h("li", {}, q.text + badge, ta, h("details", {}, h("summary", { textContent: "Why am I asked this?" }), q.reason)));
+  });
+  $("qTitle").textContent = d.verdict === "complete" ? "Optional details that would sharpen the quote" : "Please answer these to complete your inquiry";
+  $("qBlock").classList.toggle("hidden", d.questions.length === 0);
+
+  const cl = $("checklist"); cl.replaceChildren();
+  const row = (cls, f, status, ev) => cl.append(h("li", { className: cls }, h("b", { textContent: pretty(f) }), h("span", { textContent: status + (ev ? ": " + ev : "") })));
+  d.found.forEach(x => row("found", x.field, x.source === "ai" ? "Clear (AI-read)" : "Clear", x.evidence ? (x.source === "tickbox" ? "ticked " : "") + `"${x.evidence}"` : ""));
+  d.partial.forEach(x => row("partial", x.field, "Needs detail", x.evidence ? `"${x.evidence}"` : ""));
+  d.missing.forEach(f => row("missing", f, "Missing", ""));
+  $("checkBlock").classList.toggle("hidden", d.found.length + d.partial.length + d.missing.length === 0);
+  renderQuote(d);
+  renderTrace(d);
+}
+
+function renderQuote(d) {
+  const q = d.draft; const useless = q && q.band === "custom" && !d.service_type;
+  $("quoteBlock").classList.toggle("hidden", !q || (useless && (!q.bom || !q.bom.components.length)));
+  if (!q) return;
+  const T = CONFIG.thresholds, top = q.matches[0];
+  const bands = { confident: "Close match to a past project.", partial: "Partial match. An engineer must review this draft.", custom: "Custom request — low historical similarity. No price is invented because no past quote is similar enough." };
+  $("bandText").textContent = bands[q.band];
+  const meter = $("meter"), zones = $("zones"); meter.replaceChildren(); zones.replaceChildren();
+  const seg = [[T.partial, "var(--bad-t)", "Custom"], [T.confident - T.partial, "var(--warn-t)", "Review"], [1 - T.confident, "var(--ok-t)", "Close match"]];
+  seg.forEach(([w, bg, lab]) => { meter.append(h("i", { style: `width:${w * 100}%;background:${bg}` })); zones.append(h("span", { style: `width:${w * 100}%`, textContent: lab })); });
+  meter.append(h("i", { className: "needle", style: `left:${Math.min(top.score, 1) * 100}%` }));
+  $("matchInfo").textContent = `Top similarity ${top.score.toFixed(2)} to past project ${top.id}` + (top.shared_words && top.shared_words.length ? `. Shared words: ${top.shared_words.join(", ")}.` : ".");
+  $("zoneNote").textContent = `Thresholds: custom < ${T.partial.toFixed(2)}, review >= ${T.partial.toFixed(2)}, close match >= ${T.confident.toFixed(2)}.`;
+
+  const flags = q.human_review_flags || [];
+  const rf = $("reviewFlagsBanner");
+  if (flags.length) {
+    rf.textContent = "Human review flags: " + flags.join(" • ");
+    rf.classList.remove("hidden");
+  } else { rf.classList.add("hidden"); }
+
+  $("quoteNote").textContent = d.quote_note;
+
+  // Top 3 match comparison table
+  const mt = $("matchTable"); mt.replaceChildren();
+  if (q.matches && q.matches.length) {
+    const tb = h("tbody");
+    q.matches.slice(0, 3).forEach(m => tb.append(h("tr", {},
+      h("td", { textContent: m.id }),
+      h("td", { className: "n", textContent: m.score.toFixed(2) }),
+      h("td", { textContent: (m.shared_words && m.shared_words.length ? m.shared_words : m.shared_terms || []).join(", ") || "—" }),
+      h("td", { textContent: m.description }))));
+    mt.append(h("table", {}, h("thead", {}, h("tr", {}, h("th", { textContent: "ID" }), h("th", { className: "n", textContent: "Score" }), h("th", { textContent: "Shared" }), h("th", { textContent: "Project" }))), tb));
+    $("matchTableBlock").classList.remove("hidden");
+  } else { $("matchTableBlock").classList.add("hidden"); }
+
+  // Tasks & pricing
+  const p = $("priced"); p.replaceChildren();
+  if (q.band !== "custom") {
+    const body = h("tbody");
+    q.tasks.forEach(x => body.append(h("tr", {},
+      h("td", { textContent: x.task_id || "" }),
+      h("td", { textContent: x.name }),
+      h("td", { textContent: x.discipline_label || x.discipline || "" }),
+      h("td", { className: "n", textContent: x.hours + " h" }),
+      h("td", { textContent: x.source }))));
+    const foot = h("tfoot", {}, h("tr", {}, h("td"), h("td", { textContent: "Total" }), h("td"), h("td", { className: "n", textContent: q.total_hours + " h" }), h("td")));
+    p.append(h("table", {}, h("thead", {}, h("tr", {}, h("th", { textContent: "ID" }), h("th", { textContent: "Task" }), h("th", { textContent: "Discipline" }), h("th", { className: "n", textContent: "Hours" }), h("th", { textContent: "Quote" }))), body, foot));
+    const dl = h("dl", { className: "totals" });
+    const rows = [["Rate (synthetic)", eur(q.rate_eur_per_hour) + " / h"], ["Labour baseline", eur(q.price_eur)]];
+    if (q.price_range_eur[0] !== q.price_range_eur[1]) rows.push(["Range across close matches", `${eur(q.price_range_eur[0])} to ${eur(q.price_range_eur[1])} (${q.hours_range[0]}–${q.hours_range[1]} h)`]);
+    if (q.cost_breakdown && q.cost_breakdown.material_allowance_eur > 0) {
+      rows.push(["Indicative BOM allowance", eur(q.cost_breakdown.material_allowance_eur)]);
+      rows.push(["Subtotal (excl. tax)", eur(q.cost_breakdown.subtotal_eur)]);
+    }
+    if (q.cost_breakdown) rows.push(["Tax", q.cost_breakdown.tax_note]);
+    rows.forEach(([k, val]) => dl.append(h("dt", { textContent: k }), h("dd", { textContent: val })));
+    p.append(dl);
+    if (q.extra_tasks.length) p.append(h("p", { className: "muted", textContent: "Optional tasks (not in total): " + q.extra_tasks.map(x => `${x.name} (${x.hours} h)`).join("; ") }));
+  }
+
+  // Preliminary BOM
+  const bb = $("bomBlock"); bb.replaceChildren();
+  if (q.bom && q.bom.components && q.bom.components.length) {
+    bb.append(h("h3", { textContent: q.bom.archetype || "Preliminary Bill of Materials" }));
+    bb.append(h("p", { className: "muted", textContent: q.bom.note || "Unvalidated concept BOM using synthetic demo prices." }));
+    const bt = h("tbody");
+    q.bom.components.forEach(c => bt.append(h("tr", {},
+      h("td", { textContent: c.name }),
+      h("td", { className: "n", textContent: c.qty }),
+      h("td", { className: "n", textContent: c.unit_price_eur != null ? eur(c.unit_price_eur) : "TBD" }),
+      h("td", { textContent: c.verification_status || "pending" }))));
+    bb.append(h("table", {}, h("thead", {}, h("tr", {}, h("th", { textContent: "Component" }), h("th", { className: "n", textContent: "Qty" }), h("th", { className: "n", textContent: "Unit" }), h("th", { textContent: "Status" }))), bt));
+    bb.classList.remove("hidden");
+  } else { bb.classList.add("hidden"); }
+}
+
+function renderTrace(d) {
+  const block = $("agentTraceBlock"), container = $("agentTrace");
+  if (!d.agents || !d.agents.length) { block.classList.add("hidden"); return; }
+  container.replaceChildren();
+  const tb = h("tbody");
+  d.agents.forEach(a => tb.append(h("tr", {},
+    h("td", { textContent: a.agent }),
+    h("td", { textContent: a.name }),
+    h("td", { textContent: a.mode }),
+    h("td", { className: "n", textContent: a.ms + " ms" }),
+    h("td", { textContent: a.detail || "" }))));
+  container.append(h("table", {}, h("thead", {}, h("tr", {}, h("th", { textContent: "ID" }), h("th", { textContent: "Agent" }), h("th", { textContent: "Mode" }), h("th", { className: "n", textContent: "Time" }), h("th", { textContent: "Detail" }))), tb));
+  block.classList.remove("hidden");
+}
+
+async function download(kind, name) {
+  $("error").textContent = "";
+  try {
+    const r = await fetch("/api/quote." + kind, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
+    if (!r.ok) throw new Error((await r.json()).error || "Download failed.");
+    const a = h("a", { href: URL.createObjectURL(await r.blob()), download: name }); a.click(); URL.revokeObjectURL(a.href);
+  } catch (e) { $("error").textContent = e.message; }
+}
+function addAnswers() {
+  let added = 0;
+  document.querySelectorAll("#questions textarea").forEach(t => {
+    const val = t.value.trim();
+    if (val.length > 0) {
+      ANSWERS[t.dataset.field || ("q_" + added)] = val;
+      added++;
+    }
+  });
+  if (!added) { $("error").textContent = "Type an answer under at least one question first."; return; }
+  ROUND = Math.min(ROUND + 1, 10);
+  renderAnswers();
+  check();
+}
+function resetAll() {
+  ROUND = 1; ANSWERS = {};
+  $("desc").value = ""; $("count").textContent = 0; $("service").value = "";
+  renderBoxes(); renderAnswers();
+  $("results").classList.add("hidden"); $("empty").classList.remove("hidden"); $("error").textContent = "";
+}
+
+$("service").addEventListener("change", renderBoxes);
+$("desc").addEventListener("input", () => { $("count").textContent = $("desc").value.length; });
+$("desc").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) check(); });
+$("check").addEventListener("click", () => check());
+$("recheck").addEventListener("click", addAnswers);
+$("docx").addEventListener("click", () => download("docx", "draft_quote.docx"));
+$("csv").addEventListener("click", () => download("csv", "task_list.csv"));
+$("reset").addEventListener("click", resetAll);
+document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => {
+  ROUND = 1; ANSWERS = {}; renderAnswers();
+  const s = SAMPLES[b.dataset.sample]; $("service").value = s.service; renderBoxes();
+  $("desc").value = s.text; $("count").textContent = s.text.length; $("desc").focus();
+}));
+init();
+</script>
+</body>
+</html>
