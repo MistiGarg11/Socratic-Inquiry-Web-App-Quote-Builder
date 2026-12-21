@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inquiry log (staff view)</title>
+<style>
+  :root { --page:#eef1f4; --surface:#fff; --ink:#17202b; --muted:#566170; --line:#d3d9e0; --accent:#0d4f8b; }
+  @media (prefers-color-scheme: dark) { :root { --page:#10151b; --surface:#171e26; --ink:#e6ebf1; --muted:#9aa6b4; --line:#2a3440; --accent:#7db4ec; } }
+  body { margin:0; padding:20px; background:var(--page); color:var(--ink); font:15px/1.5 "Segoe UI", system-ui, Arial, sans-serif; font-variant-numeric:tabular-nums; }
+  .wrap { max-width:1180px; margin:0 auto; } h1 { font-size:21px; margin:0 0 4px; } .muted { color:var(--muted); font-size:13.5px; }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px; margin-top:16px; overflow-x:auto; }
+  dl { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px 20px; margin:0; } dt { color:var(--muted); font-size:13px; } dd { margin:0; font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; } th { color:var(--muted); font-weight:600; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body><div class="wrap">
+  <h1>Inquiry log (staff view)</h1>
+  <div class="muted">Each row is the analysis of one inquiry. The customer's text is never stored, only its length. <a href="/demo">Back to demo homepage</a></div>
+  <div class="panel"><dl id="stats"></dl></div>
+  <div class="panel"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="muted"></div></div>
+</div>
+<script>
+const COLS = [["created_at","Time (UTC)"],["service_type","Service"],["verdict","Verdict"],["score_pct","Score %"],["match_band","Band"],["top_score","Similarity"],["top_quote_id","Quote"],["provisional","Provisional"],["ai_mode","Mode"],["question_count","Questions"],["description_chars","Chars"],["duration_ms","ms"]];
+const el = (t, text) => { const e = document.createElement(t); e.textContent = text; return e; };
+const fmt = (k, v) => v === null || v === undefined ? "none" : k === "provisional" ? (v ? "yes" : "no") : k === "created_at" ? String(v).replace("T", " ").replace("+00:00", "") : k === "service_type" ? String(v).replace(/_/g, " ") : v;
+fetch("/api/history?limit=50").then(r => r.json()).then(d => {
+  if (d.error) { document.getElementById("empty").textContent = d.error; return; }
+  const s = d.stats, st = document.getElementById("stats");
+  const pairs = [["Inquiries logged", s.total], ["Average completeness", s.avg_score_pct + " %"], ["Average response time", s.avg_duration_ms + " ms"], ["Provisional quotes", s.provisional],
+    ["By verdict", Object.entries(s.by_verdict).map(([k, v]) => k + " " + v).join(", ") || "none"], ["By match band", Object.entries(s.by_band).map(([k, v]) => k + " " + v).join(", ") || "none"], ["AI vs offline", Object.entries(s.by_ai_mode).map(([k, v]) => k + " " + v).join(", ") || "none"]];
+  pairs.forEach(([k, v]) => { const g = document.createElement("div"); g.append(el("dt", k), el("dd", v)); st.append(g); });
+  const head = document.getElementById("head"); COLS.forEach(([, l]) => head.append(el("th", l)));
+  const body = document.getElementById("rows");
+  d.rows.forEach(r => { const tr = document.createElement("tr"); COLS.forEach(([k]) => tr.append(el("td", fmt(k, r[k])))); body.append(tr); });
+  if (!d.rows.length) document.getElementById("empty").textContent = "No inquiries logged yet. Submit one on the widget.";
+}).catch(() => { document.getElementById("empty").textContent = "Cannot reach the server."; });
+</script></body></html>
