@@ -1,7 +1,7 @@
 # Socratic Inquiry Web App & Quote Builder
 
 **GIZ AI Innovation Challenge 2027 — Chapter VIII**  
-**Developer:** Misti Garg
+**Developer:** Misti Garg\
 **Live Website:** https://socratic-inquiry-web-app-quote-builder.onrender.com
 
 ---
